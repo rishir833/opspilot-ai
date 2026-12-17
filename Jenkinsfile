@@ -1,8 +1,16 @@
 pipeline {
     agent { label 'built-in' }
-    options { disableConcurrentBuilds(); timeout(time: 25, unit: 'MINUTES'); buildDiscarder(logRotator(numToKeepStr: '15')) }
+    options { skipDefaultCheckout(); disableConcurrentBuilds(); timeout(time: 25, unit: 'MINUTES'); buildDiscarder(logRotator(numToKeepStr: '15')) }
     triggers { pollSCM('H/5 * * * *') }
     stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    def revision = retry(3) { checkout scm }
+                    env.GIT_COMMIT = revision.GIT_COMMIT
+                }
+            }
+        }
         stage('Validate') {
             steps {
                 sh '''
@@ -33,8 +41,14 @@ pipeline {
                     cid=$(docker run -d -p 127.0.0.1::80 "$image")
                     trap 'docker rm -f "$cid"' EXIT
                     address=$(docker port "$cid" 80/tcp)
-                    curl -fsS --retry 6 --retry-connrefused --max-time 4 "http://$address/" -o candidate.html
-                    grep -q OpsPilot candidate.html
+                    for attempt in 1 2 3 4 5 6 7 8 9 10; do
+                        if curl -fsS --max-time 4 "http://$address/" -o candidate.html && grep -q OpsPilot candidate.html; then
+                            exit 0
+                        fi
+                        sleep 1
+                    done
+                    echo 'Candidate failed readiness check' >&2
+                    exit 1
                 '''
             }
         }
