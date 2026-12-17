@@ -1,0 +1,6 @@
+*
+!app/
+!app/*.py
+!requirements.txt
+app/__pycache__/
+!app/dashboard.html

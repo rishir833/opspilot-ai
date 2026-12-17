@@ -1,0 +1,13 @@
+FROM python:3.12-slim
+WORKDIR /src
+COPY requirements*.txt .
+RUN pip install --no-cache-dir -r requirements-dev.txt
+COPY app app
+COPY tests tests
+COPY deployment/*.py deployment/
+COPY ops ops
+COPY compose.yaml Jenkinsfile Dockerfile ./
+COPY web web
+RUN useradd -m tester && chown tester /src
+USER tester
+CMD ["sh","-ec","ruff check app tests && ruff format --check app tests && python -m pytest -q"]

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env*
+!.env.example
+*.sqlite*
+data/
+*.log
+
+runtime/
+*.key
+*.pem
+*.bundle

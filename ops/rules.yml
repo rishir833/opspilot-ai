@@ -1,0 +1,18 @@
+groups:
+  - name: lab
+    rules:
+      - alert: UnitDown
+        expr: opspilot_unit_up == 0
+        for: 1m
+      - alert: HighUsage
+        expr: opspilot_usage_percent >= 90
+        for: 2m
+      - alert: CollectorDown
+        expr: opspilot_collector_up == 0
+        for: 1m
+      - alert: ApiDown
+        expr: up{job="opspilot"} == 0
+        for: 1m
+      - alert: WebsiteDown
+        expr: opspilot_website_up == 0
+        for: 1m
