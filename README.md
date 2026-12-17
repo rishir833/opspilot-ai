@@ -1,5 +1,7 @@
 # OpsPilot AI
 
+[Lab handover](HANDOVER.html) · [18-phase roadmap](ROADMAP.md) · [Runbook](RUNBOOK.md) · [Architecture](STACK.md)
+
 Investigate one Linux lab host through a FastAPI service. A LangGraph workflow measures CPU, memory, root filesystem use and the configured systemd unit. It can inspect the top five processes by memory and count error keywords in up to 50 recent warning-or-higher journal entries from that unit.
 
 ## Start on a Linux VM

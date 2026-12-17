@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpsPilot AI · Lab handover</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#17223a;font:16px/1.55 system-ui,sans-serif}main{max-width:1170px;margin:auto;padding:4vw}header,footer,nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}header,footer,small{font:700 13px/1.6 monospace;letter-spacing:.07em}header{border-bottom:2px solid;padding-bottom:14px}h1{font-size:clamp(46px,7vw,92px);letter-spacing:-.07em;line-height:1.04;margin:42px 0 18px}em{color:#6641cb}h2{font-size:29px;letter-spacing:-.04em;margin:36px 0 12px}h3{margin:4px 0;font-size:20px}p{margin:8px 0 15px}a{color:#4e32aa;text-underline-offset:4px}nav{justify-content:flex-start;margin:22px 0}nav a{background:#17223a;color:white;text-decoration:none;padding:9px 15px;border-radius:9px}nav a:hover{background:#6046aa}.stats,.lane,.grid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}.stats article,.grid article{background:white;border:1px solid #dce0df;border-radius:16px;padding:20px}.stats b{display:block;font-size:30px;letter-spacing:-.05em}.stats article:first-child{background:#d0f4d9}.stats article:last-child{background:#ffebc0}.lane{grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;margin:12px 0}.lane article{align-self:stretch;padding:20px;border-radius:15px;background:#e5dcff}.lane:nth-of-type(2) article{background:#cceef5}.lane:nth-of-type(3) article{background:#d4efd9}.lane strong{font-size:25px}article p{margin:4px 0;font-size:15px}code{word-break:break-word}footer{border-top:1px solid;margin-top:36px;padding-top:20px}details{padding:16px 0;border-bottom:1px solid #ccd0d4}summary{cursor:pointer;font-weight:700}li{margin:6px 0}
+@media(max-width:740px){.lane,.grid,.stats{grid-template-columns:1fr}.lane strong{text-align:center;transform:rotate(90deg)}}
+@media print{body{font-size:12px;background:white}main{padding:0}.lane,.stats,.grid,details{break-inside:avoid}h2{break-after:avoid}article{border:1px solid #ccc}nav a{color:#17223a}h1{font-size:46px}}
+</style>
+<main>
+<header><span>OPS / 01 &nbsp; • &nbsp; RHEL 9 LAB</span><span>17 DEC 2026 &nbsp; / &nbsp; RELEASE 17a3197</span></header>
+<h1>OpsPilot <em>AI</em></h1>
+<p>One Linux host, two deployment paths and a monitored website. These results are a snapshot of the acceptance run.</p>
+<div class="stats">
+<article><small>VM ACCEPTANCE</small><b>13 passed</b>Zero failed. Live AI skipped.</article>
+<article><small>TEST COVERAGE</small><b>39 local tests</b>35 ran on the deployed revision.</article>
+<article><small>LAST DEPLOYMENT</small><b>Build #4</b>Build #3 verified automatic polling.</article>
+</div>
+<nav><a href="http://localhost:8081/">Website ↗</a><a href="http://localhost:8080/job/opspilot-github-main/">Jenkins ↗</a><a href="https://localhost:8443/">HTTPS dashboard ↗</a><a href="http://127.0.0.1:3000/d/opspilot/">Grafana ↗</a><a href="http://127.0.0.1:8715/">Native dashboard ↗</a></nav>
+<p>Local links require the VM and SSH tunnels. Compare the certificate fingerprint in the acceptance report before trusting the private HTTPS endpoint.</p>
+<h2>How the lab works</h2>
+<section class="lane"><article><small>01 / SOURCE</small><h3>GitHub main</h3><p>Jenkins polls the trusted branch every five minutes.</p></article><strong>→</strong><article><small>02 / DELIVERY</small><h3>Jenkins + Docker</h3><p>Test, build both images and run a smoke test.</p></article><strong>→</strong><article><small>03 / WEBSITE</small><h3>Nginx · 8081</h3><p>Serve the tagged website. Restore the previous container if readiness fails.</p></article></section>
+<section class="lane"><article><small>04 / HOST</small><h3>RHEL collector</h3><p>Sample six services, system usage, journal counts and website availability.</p></article><strong>→</strong><article><small>05 / ANALYSIS</small><h3>FastAPI + SQLite</h3><p>Store incidents and recovery events. Promote the API image manually.</p></article><strong>→</strong><article><small>06 / OPERATOR</small><h3>Nginx TLS · 8443</h3><p>Authenticated evidence and incident history. The native API remains separate.</p></article></section>
+<section class="lane"><article><small>07 / OBSERVE</small><h3>Prometheus + Loki</h3><p>Scrape metrics and retain incident summaries. Grafana queries both.</p></article><strong>→</strong><article><small>08 / REVIEW</small><h3>Grafana · 3000</h3><p>Inspect utilization, unit states, collector freshness and logs.</p></article><strong aria-label="parallel branch">+</strong><article><small>09 / ALERT</small><h3>Alertmanager</h3><p>Prometheus sends alerts directly here. The internal webhook reports to FastAPI.</p></article></section>
+<h2>Three checks for a demo</h2>
+<div class="grid">
+<article><h3>1. Trace a build</h3><p>Open <a href="http://localhost:8080/job/opspilot-github-main/3/console">build #3</a>. Find the SCM trigger, tested commit and healthy image. Compare the page with <a href="https://github.com/rishir833/opspilot-ai/tree/17a3197/web">its source</a>.</p></article>
+<article><h3>2. Inspect the host</h3><p>Open Grafana and confirm the six units, website and collector all report 1. Compare with Services in the HTTPS dashboard.</p></article>
+<article><h3>3. Explain recovery</h3><p>Show the acceptance report. A temporary container stopped and recovered. An isolated database replay verified one incident and a resolution. The main site stayed up.</p></article>
+</div>
+<h2>Operational boundaries</h2>
+<details open><summary>Which actions require an operator?</summary><p>Automatic investigations run offline. A manual model request may cost money. Review its hypothesis against evidence. The Compose dashboard cannot restart host services. If the deployed website is stopped, use the approved recovery procedure in RUNBOOK.md.</p></details>
+<details open><summary>What should I verify after a reboot?</summary><p>Reconnect the SSH tunnels, check the dashboards and confirm the collector has fresh samples. A closed local port can indicate a missing tunnel. Review Jenkins before rebuilding. Keep the API token, Grafana password and SSH keys private.</p></details>
+<details open><summary>What was tested in isolation?</summary><p>Backup restoration used a temporary database. The live Alertmanager connection and rules passed. Firing and resolved notification handling used simulated inputs. External paging and production disaster recovery have not been tested.</p></details>
+<footer><span>OPSPILOT AI / LAB HANDOVER</span><a href="https://github.com/rishir833/opspilot-ai">GitHub repository ↗</a></footer>
+</main></html>

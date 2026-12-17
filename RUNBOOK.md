@@ -51,3 +51,18 @@ For a reviewed API promotion set RELEASE to the full built commit SHA in the pri
 As root in the release folder use umask 077 and docker compose stop api followed by docker compose cp api:/data/opspilot.sqlite ./runtime/audit-backup.sqlite and docker compose start api. Store an encrypted copy separately. Restore only with the API stopped, copy the backup into the same container path with docker compose cp and ensure ownership is 10001 before restarting. Back up the private .env and TLS files separately. Monitor disk usage for logs, images and volumes.
 
 To suspend the stack run docker compose down without -v. As opspilot run systemctl --user disable --now opspilot-collector. Disable the Jenkins job separately. The original dashboard remains independent.
+
+
+## Acceptance checks
+
+From the lab VM, run the reviewed ops/acceptance.py using /usr/local/bin/python3.11 with Docker access and permission to read the private stack settings. It checks local TLS, endpoint access, Grafana, metrics and Loki. It restores an online SQLite backup in temporary storage, starts a disposable copy of the current website on an ephemeral loopback port, stops and restarts that copy, then removes it. Incident transitions are replayed in a separate in-memory database. The native model call is skipped unless CHECK_LIVE_AI is explicitly set to yes. A live investigation can incur charges. Read the final failure count and individual checks.
+
+For a repeatable offline exercise use python -m pytest -q tests/test_incident_flow.py. This tests simulated webhook messages, AI analysis, provider failure, recovery history and a database restore without contacting outside services.
+
+## Live delivery verification
+
+The Windows verification launcher uses a Git bundle containing the public documentation and tests. It fast-forwards the lab checkout only from the reviewed release and pushes without force. Jenkins may deploy the unchanged website again when main advances.
+
+The check sends one manual investigation to the existing native dashboard on the VM. This may make multiple billable model requests within that investigation. Success requires an AI-mode answer, next check and completed AI audit event. The model cannot perform recovery. The containerized API keeps its independent environment.
+
+The alert check injects a synthetic WebsiteDown directly into the private Alertmanager API. It uses a unique test service label and expires automatically. The OpsPilot inbox stores only alert name and status, so the test appears as WebsiteDown firing and resolved. Check the drill time before treating these two entries as a real outage. This check covers the receiver path. Prometheus rules and website health are verified separately. No live website is taken down.
